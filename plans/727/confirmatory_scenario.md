@@ -1,6 +1,6 @@
 # Confirmatory scenario: a new seed for the confirmatory run
 
-**Status:** reviewed 2026-11-25. Nothing generated yet.
+**Status:** reviewed 2026-11-25; seed generated and checked 2026-11-25; 40 cases generated 2026-11-30, for review.
 
 The confirmatory cases come from a new synthetic network generated with `demo/logs-generator`.
 The dev seed and its results stay as they are;
@@ -216,6 +216,50 @@ unit tests passing, and all 78 scenario checks pass (`check_seed.py`).
 
 Noise is large enough to matter: LOC-108, which has no episodes, moved 24% in visits from W7 to
 W8 by chance. Controls are therefore checked against the built data, not assumed.
+
+## Cases (2026-11-30)
+
+`confirmatory/generate_cases.py` writes `confirmatory/cases.jsonl` (40 cases, sha256 `82c9012a5428`)
+from the built warehouse. Each reference is written to its episode's recipe, with every number
+queried, and each claim that isn't a number (a rate held, no outage, no retry, no rejection before
+the planted start, the mix explains most of a drop, other Saturdays were normal) is asserted against
+the data, so a claim the data doesn't support stops the script.
+
+- Root-cause questions draw a template with seed 20261125. A "Did ... change, and why?" draw opens
+  the reference with "Yes, it fell" or "Yes, it rose".
+- Controls use the one template that carries their premise: no-change cases the neutral "Did ...
+  change, and why?", false-premise cases "Why did ... drop?", and the partial-period cases and F2,
+  F3 their question gist from the table above, with dates written out.
+- Lookups use the questions above.
+- Each case records its stratum (`root_cause`, `no_change`, `partial_period`, `false_premise`,
+  `lookup`), its provenance, and the warehouse fingerprint (row count and row-hash sum of five
+  marts).
+- **Time dimensions follow the semantic model's defaults:** visits are cut by `visit_end_ts` and
+  attempts by `charge_attempt_stop_ts`, as an agent following the model would, in the references and
+  in `check_seed.py` (all 78 checks pass again). The hours cases count visits ending in the hours.
+
+**Reviewed by the author, case by case, on 2026-11-30.** Changes from the review:
+
+- "Lost its connection" became "went offline" throughout: a charger goes offline for many reasons.
+- E12: "not because of downtime", not "not because the charger faulted": the data shows no downtime,
+  not that the charger didn't fault.
+- E16: "It isn't a weekend pattern" added (LOC-101's other Saturdays had 34 to 42 visits).
+- E20: attempts per visit added (1.00 to 1.11).
+- N1, N2, F1: the site's uptime stated instead of "neither charger went offline".
+- L5: first-attempt and troubled successes added. L6: the downtime split added (offline all at
+  LOC-104, faulted mostly on CH-133).
+- L7, E07, F4: the upper-bound driver count added beside identified drivers, so the reference
+  agrees with arm B's `count-active-drivers` skill, which counts each anonymous visit as a driver.
+
+Corrections found while reading them out:
+
+- E08, E21: failed visits without an idTag rose too (6 to 24, 12 to 37); a token rejected before a
+  transaction starts leaves no idTag, so the reference says so.
+- E11: "almost every failed attempt" was a failed plug-in (7 of 8, 34 of 35), not every one.
+- E13: CH-133's own rate moved from 32.1% to 19.7%, within chance; the reference says the mix
+  change explains most of the drop (55.3% at the old rates), not all of it.
+- E05: visits outside the outage hours fell from 132 to 109, within chance but not "held".
+- E22: every started charge on CH-171 faulted, and none of its 126 visits succeeded, from the data.
 
 ## Review decisions (2026-11-25)
 

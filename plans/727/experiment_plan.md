@@ -76,8 +76,8 @@ and not counted in the multiplicity rule, so a result can suggest a follow-up st
 support a claim. Its metrics vary within an answer as much as between answers (retrospective
 2026-11-07), so a confirmatory test would need several judge repetitions per answer.
 
-**Non-claims:** other projects, other domains, real operator traffic (the seed data is
-synthetic and covers 14 days), multi-turn use, chart rendering, or any part of the treatment on
+**Non-claims:** other projects, other domains, real operator traffic (the data is
+synthetic: the dev seed covers Oct 1 to Nov 19, 2025, the confirmatory seed Jan 5 to Mar 4, 2026), multi-turn use, chart rendering, or any part of the treatment on
 its own. Exact numeric correctness stays with `nao test`.
 
 ---
@@ -360,6 +360,11 @@ hypotheses, primary endpoint, minimum meaningful effect, arms, variables held fi
 randomized run order, exclusion and stopping rules, the analysis, and the rule for
 concluding improvement, no effect, or harm.
 
+Drafted and decided 2026-11-30 in [`preregistration.md`](preregistration.md): the decision rule,
+the controls, multiplicity, guardrail limits, run order (12 interleaved blocks in a seeded order,
+replacing "N and D first"), exclusions, stopping, the q031 skill frozen as it is, and the freeze
+list.
+
 **Exit:** a public tag that predates the first confirmatory result.
 
 ### Phase 6: Confirmatory run and analysis (`braintrust-analyze-eval-experiment`)
@@ -388,11 +393,11 @@ context, raw records, and pinned versions.
 
 1. **Primary endpoint:** Correctness on root cause cases. **Minimum meaningful effect: 0.10**
    on the 0–1 scale, two-sided (decided 2026-11-24); the design is 32 cases × 3 trials per arm
-   (Phase 3). Still open: the guardrail limits.
+   (Phase 3). Guardrail limits decided 2026-11-30 (`preregistration.md`, section 4).
 2. **Case generation rule:** which metrics, periods, and minimum change size. Decided: references
    are the full verified account (Phase 4, "Judge for the confirmatory run", 2026-11-27; the short
    style of 2026-11-24 is superseded).
-3. **Canonical dataset location and provenance format:** kept in the fork while the study is designed, then copied to the demo; provenance in the JSONL rows or a datasheet.
+3. **Canonical dataset location and provenance format:** kept in the fork while the study is designed, then copied to the demo; provenance in the JSONL rows or a datasheet. Decided 2026-11-30 for the confirmatory run: `confirmatory/cases.jsonl` replaces the dev dataset in the confirmatory arms only, with provenance in each row (`preregistration.md`, section 9).
 4. **Correctness and Completeness overlap (found 2026-11-06).** In the first run with
    repetitions (`evals_results_20261106_222427.json`, q018, arm B), repetition 2 stated
    nothing false but left out CH-001's 100% success rate and the words "mix shift". It scored

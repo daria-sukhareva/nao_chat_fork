@@ -6,9 +6,9 @@ Prints one line per check and exits non-zero if any fails.
 """
 
 import sys
-from pathlib import Path
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+from pathlib import Path
 
 import duckdb
 
@@ -85,13 +85,13 @@ class Warehouse:
         return self.one(
             f"select avg(case when is_successful = false then 1.0 else 0.0 end) from MARTS.fact_charge_attempts "
             f"where is_successful is not null and {unit.charger_filter()} "
-            f"and charge_attempt_start_ts >= '{period[0]}' and charge_attempt_start_ts < '{period[1]}'"
+            f"and charge_attempt_stop_ts >= '{period[0]}' and charge_attempt_stop_ts < '{period[1]}'"
         )
 
     def attempts(self, unit: Unit, period) -> int:
         return self.one(
             f"select count(*) from MARTS.fact_charge_attempts where {unit.charger_filter()} "
-            f"and charge_attempt_start_ts >= '{period[0]}' and charge_attempt_start_ts < '{period[1]}'"
+            f"and charge_attempt_stop_ts >= '{period[0]}' and charge_attempt_stop_ts < '{period[1]}'"
         )
 
     def rate_and_n(self, unit: Unit, period) -> tuple[float, int]:
@@ -102,7 +102,7 @@ class Warehouse:
     def failed_attempts(self, unit: Unit, period) -> int:
         return self.one(
             f"select count(*) from MARTS.fact_charge_attempts where is_successful = false and {unit.charger_filter()} "
-            f"and charge_attempt_start_ts >= '{period[0]}' and charge_attempt_start_ts < '{period[1]}'"
+            f"and charge_attempt_stop_ts >= '{period[0]}' and charge_attempt_stop_ts < '{period[1]}'"
         )
 
     def uptime(self, unit: Unit, period) -> float:
@@ -119,9 +119,9 @@ class Warehouse:
 
     @staticmethod
     def _time(period, hours=None) -> str:
-        clause = f"and visit_start_ts >= '{period[0]}' and visit_start_ts < '{period[1]}'"
+        clause = f"and visit_end_ts >= '{period[0]}' and visit_end_ts < '{period[1]}'"
         if hours:
-            clause += f" and extract(hour from visit_start_ts) >= {hours[0]} and extract(hour from visit_start_ts) < {hours[1]}"
+            clause += f" and extract(hour from visit_end_ts) >= {hours[0]} and extract(hour from visit_end_ts) < {hours[1]}"
         return clause
 
 
@@ -226,7 +226,7 @@ def main(path: str) -> None:
 
     print("\n== Tokens")
     rejected = wh.con.sql(
-        "select c.location_id, a.id_tag_status, min(a.charge_attempt_start_ts), count(*) from MARTS.fact_charge_attempts a "
+        "select c.location_id, a.id_tag_status, min(a.charge_attempt_stop_ts), count(*) from MARTS.fact_charge_attempts a "
         "join MARTS.dim_chargers c using (charger_id) where a.failure_reason = 'AUTH_REJECTED' group by all order by 1"
     ).fetchall()
     print("   ", rejected)
@@ -245,7 +245,7 @@ def main(path: str) -> None:
     check(not [o for o in outages if o[0] == "CH-111" and week(3)[0] <= o[2] < week(3)[1]], "F2: CH-111 had no outage in W3")
     check(wh.commissioned_ports(L("LOC-104"), datetime(2026, 3, 1)) == 4, "F3: LOC-104 still has 4 ports in March")
     check(change(wh.active_drivers(L("LOC-108"), week(5)), wh.active_drivers(L("LOC-108"), week(6))) > -0.10, "F4: LOC-108 active drivers didn't fall in W6")
-    last = wh.one("select max(visit_start_ts) from MARTS.fact_visits")
+    last = wh.one("select max(visit_end_ts) from MARTS.fact_visits")
     check(datetime(2026, 3, 4, 9) < last < DATA_END, f"P1-P3: data ends inside Mar 4 before 12:00 (last visit {last})")
     check(wh.success_rate(L("LOC-103"), week(9)) < 0.9 * wh.success_rate(L("LOC-103"), week(6)), "P2: LOC-103's cause continues into W9")
 
