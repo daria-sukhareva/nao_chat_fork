@@ -57,6 +57,9 @@ rm -rf ~/github/kwwhat/demo/chat-bi/arm ~/github/kwwhat/demo/chat-bi/arm.json
 ```
 
 - The first argument is the arm: `A`, `B`, `N`, or `D` (see [`study/README.md`](study/README.md)).
+- For confirmatory runs, add `--confirmatory` before the arm. The arm then carries
+  `confirmatory/cases.jsonl` as `tests/evals/golden_dataset.jsonl` instead of the dev cases, and
+  its manifest records `"confirmatory": true`.
 - `build-arm.sh` refuses to overwrite, so delete the previous arm first.
 - The manifest goes to `chat-bi/arm.json`, outside the project, where the agent can't read it.
   It records the arm, the study commit, and a hash of each file. An `arm.sha256` left by an

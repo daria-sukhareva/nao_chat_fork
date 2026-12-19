@@ -1,8 +1,8 @@
 # Preregistration
 
-**Status:** decided 2026-11-30: the author accepted every recommendation in the draft. Not yet
-frozen: it is frozen with the context and the dataset, committed and tagged before the first
-confirmatory trial (Phase 5 of `experiment_plan.md`), once the author has reviewed the 40 cases.
+**Status:** frozen 2026-12-19, at tag `metrics-tree-001-prereg` in the nao fork and in kwwhat.
+Decided 2026-11-30; the changes since are logged in section 11, and the freeze record is section 12.
+Nothing below may change before the analysis; a deviation is reported as one.
 
 Already decided, and only restated here: the claims, arms and hypotheses (plan, "Claims" and
 "Arms"); the minimum meaningful effect of 0.10 on the 0–1 Correctness scale, two-sided; 32 primary
@@ -159,3 +159,35 @@ Made after the decisions of 2026-11-30 and before any confirmatory trial. Retros
 | 2026-12-19 | Seed files moved to `demo/seeds/seeds_confirmatory/` and generated from `scenario.yml`; the bytes are unchanged (sha256 `60e2d349…`, reproduced twice)                                                                                                                                                                          | none (same data)           |
 | 2026-12-19 | DuckDB pinned to 1.5.5 in the init and dbt images, the version the warehouse and the case fingerprints were built with                                                                                                                                                                                                          | none (same build)          |
 | 2026-12-19 | kwwhat #217: open commission spans end at `int_status_changes`' watermark, not the latest raw log. `fact_uptime_daily` can now be queried without the raw catalog, which the agent's SQL couldn't do since #202 (Nov 19, so the dev pilot was affected). Uptime unchanged on both seeds; the 40 cases regenerate byte-identical | all (SQL access to uptime) |
+
+## 12. Freeze record
+
+Frozen 2026-12-19, before any confirmatory trial. The tag `metrics-tree-001-prereg` marks this
+commit in the nao fork and kwwhat's `exp/metric_tree` at `1d504eb`.
+
+| Item                                 | Value                                                                              |
+| ------------------------------------ | ---------------------------------------------------------------------------------- |
+| Experiment                           | `metrics-tree-001`, 12 blocks (4 arms × 3 trials) in the seeded order              |
+| Agent and judge model                | `anthropic:claude-sonnet-4-6`; judge at temperature 0, one judgment per answer     |
+| DeepEval                             | 4.2.3                                                                              |
+| Dataset                              | `confirmatory/cases.jsonl`, sha256 `82c9012a5428…`, 40 cases                       |
+| Seed                                 | `demo/seeds/seeds_confirmatory/`, log file sha256 `60e2d349…`, 808,718 rows        |
+| Build                                | `START_PROCESSING_DATE=2026-01-01`; 31 models, 370 data tests, 111 unit tests pass |
+| DuckDB                               | duckdb-init and dbt 1.5.5; nao Python `duckdb` 1.5.1, `@duckdb/node-api` 1.4.4-r.1 |
+| Arms (`build-arm.sh --confirmatory`) | see below                                                                          |
+
+| Arm  | `RULES.md`     | `root-cause-analysis.md` | `metrics_tree.md` | Dataset        |
+| ---- | -------------- | ------------------------ | ----------------- | -------------- |
+| A, N | `107ee639a937` | `1859c3346cdd`           |                   | `82c9012a5428` |
+| B    | `6f6bf2bd068e` | `1859c3346cdd`           | `db896b013cd3`    | `82c9012a5428` |
+| D    | `296de2344177` |                          |                   | `82c9012a5428` |
+
+Freeze checks (section 9), on the warehouse built from kwwhat `1d504eb`:
+
+- The log file matches its `.sha256`; `check_seed.py` passes 78 of 78; `generate_cases.py`
+  regenerates `cases.jsonl` byte-identical.
+- All 14 `fact_*` and `dim_*` tables can be queried without `RAW` attached.
+- DuckDB versions as above: pinned in the demo Dockerfiles, locked in nao's `uv.lock` and
+  `bun.lock`.
+- Web search: checked in the UI before each block, and no `web_search` or `web_fetch` call may
+  appear in any trial.

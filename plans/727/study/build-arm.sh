@@ -3,9 +3,16 @@
 set -euo pipefail
 
 usage() {
-	echo "usage: $0 <A|B|N|D> <demo chat-bi dir> <output dir>" >&2
+	echo "usage: $0 [--confirmatory] <A|B|N|D> <demo chat-bi dir> <output dir>" >&2
 	exit 2
 }
+
+# --confirmatory swaps the dev dataset for the confirmatory cases (preregistration, section 9).
+confirmatory=false
+if [[ ${1:-} == --confirmatory ]]; then
+	confirmatory=true
+	shift
+fi
 
 [[ $# -eq 3 ]] || usage
 arm=$1
@@ -38,12 +45,21 @@ for overlay in ${overlays[@]+"${overlays[@]}"}; do
 	fi
 done
 
+# After the overlays, which copy common/tests/ again.
+cases="$study_dir/../confirmatory/cases.jsonl"
+if $confirmatory; then
+	cp "$cases" "$out_dir/tests/evals/golden_dataset.jsonl"
+fi
+
 study_commit=$(git -C "$study_dir" rev-parse HEAD)
 git -C "$study_dir" diff --quiet HEAD -- . || study_commit="$study_commit-dirty"
+if $confirmatory && ! git -C "$study_dir" diff --quiet HEAD -- "$cases"; then
+	study_commit="${study_commit%-dirty}-dirty"
+fi
 
 # The arm label and file hashes `nao evals --arm-manifest` checks the served project against.
 {
-	printf '{\n  "arm": "%s",\n  "study_commit": "%s",\n  "files": {\n' "$arm" "$study_commit"
+	printf '{\n  "arm": "%s",\n  "study_commit": "%s",\n  "confirmatory": %s,\n  "files": {\n' "$arm" "$study_commit" "$confirmatory"
 	(cd "$out_dir" && find . -type f | sed 's|^\./||' | LC_ALL=C sort) | while read -r file; do
 		printf '%s    "%s": "%s"' "${separator:-}" "$file" "$(shasum -a 256 "$out_dir/$file" | cut -d' ' -f1)"
 		separator=$',\n'
