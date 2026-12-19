@@ -42,9 +42,11 @@ the first.
 
 - **C1, measurement validity:** these instruments detect a known context degradation
   and stay quiet when nothing changed.
-- **C2, effect:** on this project, for an agent that already has a generic root cause
-  skill, adding the metrics tree, the `count-active-drivers` skill, and a rule pointing to
-  the tree changes the quality of root cause answers by a stated amount, with uncertainty.
+- **C2, effect:** on this project, for an agent that already has the metric definitions (the
+  semantic layer) and a root cause skill, adding the metrics tree, which links the metrics, and a
+  rule pointing to it changes the quality of root cause answers by a stated amount, with
+  uncertainty. Redesigned 2026-12-19 (retrospective 2026-12-19): definitions and the method of
+  reasoning are shared by every arm, so only the links differ.
 
 **Construct** `Needs decision`: quality of root cause answers. The issue and PR define
 the broader construct as following configured context even when the number is right,
@@ -84,12 +86,12 @@ its own. Exact numeric correctness stays with `nao test`.
 
 ## Arms
 
-| Arm | Context                                                                           | Purpose                                    |
-| --- | --------------------------------------------------------------------------------- | ------------------------------------------ |
-| A   | Current context + root cause skill                                                | Baseline                                   |
-| B   | Current context + root cause skill + metrics tree + `count-active-drivers` + rule | Treatment; the bundle is what C2 speaks to |
-| N   | A, run as a separate block                                                        | Null control: false-positive rate for C1   |
-| D   | The demo before the experiment: A without the root cause skill or its rule        | Positive control: sensitivity for C1       |
+| Arm | Context                                                                    | Purpose                                  |
+| --- | -------------------------------------------------------------------------- | ---------------------------------------- |
+| A   | Current context + root cause skill                                         | Baseline                                 |
+| B   | Current context + root cause skill + metrics tree + rule                   | Treatment: the tree's links              |
+| N   | A, run as a separate block                                                 | Null control: false-positive rate for C1 |
+| D   | The demo before the experiment: A without the root cause skill or its rule | Positive control: sensitivity for C1     |
 
 `study/common/agent/skills/root-cause-analysis.md` is shared by all arms and is the only root cause
 procedure; it was moved out of the tree with its domain and tree references removed. C2
@@ -102,8 +104,10 @@ chooses to `read` them, and then in full. C2 therefore compares A with B as assi
 whether or not an answer read the tree, and the read rate is reported as a treatment check.
 
 `Confirmed`: the skill loader only finds `.md` files directly in `agent/skills/`
-(`services/skill.ts`), so the skill must ship as `agent/skills/count-active-drivers.md`,
-with its reference paths updated. The demo project has no `agent/` folder yet.
+(`services/skill.ts`). Until 2026-12-19 arm B also carried `agent/skills/count-active-drivers.md`.
+The redesign removed it: its counts are semantic metrics now (kwwhat #211, #216), and its rules
+for counting drivers moved to the shared root cause skill. The tree keeps only the links and the
+definitions of metrics that exist nowhere else.
 
 **Rule text** `Assumed` draft, one line added to `RULES.md`:
 

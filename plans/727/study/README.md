@@ -3,10 +3,10 @@
 The files each arm adds to the `kwwhat/demo/chat-bi` project. See the
 [experiment plan](../experiment_plan.md) for the design.
 
-| Folder    | Used by    | Contents                                                                        |
-| --------- | ---------- | ------------------------------------------------------------------------------- |
-| `common/` | Every arm  | The root cause skill and the eval dataset                                       |
-| `arm-b/`  | Arm B only | The metrics tree, the `count-active-drivers` skill, and the rule for `RULES.md` |
+| Folder    | Used by    | Contents                                     |
+| --------- | ---------- | -------------------------------------------- |
+| `common/` | Every arm  | The root cause skill and the eval dataset    |
+| `arm-b/`  | Arm B only | The metrics tree and the rule for `RULES.md` |
 
 Arm N uses the same files as arm A. Arm D is the demo as it was before the experiment: the demo's
 `RULES.md` unchanged, with no root cause skill and no rule pointing to it. It carries only the eval

@@ -115,7 +115,7 @@ On dev, the shared skill flags q031's partial week but still calls a recovery (r
 
 ## 9. What is frozen and hashed
 
-- **Context:** the tree, both skills, `RULES.md` and arm B's rule, D's degradation, via each arm's
+- **Context:** the tree, the root cause skill, `RULES.md` and arm B's rule, D's degradation, via each arm's
   `arm.json` from `build-arm.sh`, built from a clean commit.
 - **Dataset:** `confirmatory/cases.jsonl` (40 cases), copied into each arm as
   `tests/evals/golden_dataset.jsonl`, and its sha256. It replaces the dev dataset in the
@@ -129,3 +129,18 @@ On dev, the shared skill flags q031's partial week but still calls a recovery (r
 
 - The third blind sheet and its bar: plan, Phase 4.
 - What the paper may and may not claim: plan, "Claims" and "Non-claims".
+
+## 11. Changes before the freeze
+
+Made after the decisions of 2026-11-30 and before any confirmatory trial. Retrospective
+2026-12-19 gives the reasons.
+
+| Date       | Change                                                                                                                                                                                                                                                                                                                          | Arms affected              |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| 2026-12-07 | kwwhat #211: `known_drivers_count` renamed `new_drivers_count` (it counted new drivers); `active_identified_drivers`, `approximate_anonymous_active_drivers`, `active_drivers_upper_bound` added                                                                                                                                | all (semantic layer)       |
+| 2026-12-19 | kwwhat #216: `new_drivers`, `returning_drivers`, `visits_per_driver` added                                                                                                                                                                                                                                                      | all (semantic layer)       |
+| 2026-12-19 | Redesign: the definitions and the reasoning method are shared, and only the tree's links differ. `count-active-drivers` removed from B; its rules for counting drivers added to the shared root cause skill; the tree cut to its links and the definitions of tree-only metrics. C2 now speaks to the links, not the bundle     | A, N, B (D unchanged)      |
+| 2026-12-19 | The root cause skill is frozen at its redesigned version. Section 8's decision stands: no further tuning for q031                                                                                                                                                                                                               | A, N, B                    |
+| 2026-12-19 | Seed files moved to `demo/seeds/seeds_confirmatory/` and generated from `scenario.yml`; the bytes are unchanged (sha256 `60e2d349…`, reproduced twice)                                                                                                                                                                          | none (same data)           |
+| 2026-12-19 | DuckDB pinned to 1.5.5 in the init and dbt images, the version the warehouse and the case fingerprints were built with                                                                                                                                                                                                          | none (same build)          |
+| 2026-12-19 | kwwhat #217: open commission spans end at `int_status_changes`' watermark, not the latest raw log. `fact_uptime_daily` can now be queried without the raw catalog, which the agent's SQL couldn't do since #202 (Nov 19, so the dev pilot was affected). Uptime unchanged on both seeds; the 40 cases regenerate byte-identical | all (SQL access to uptime) |
