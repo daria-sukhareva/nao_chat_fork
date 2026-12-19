@@ -120,10 +120,25 @@ On dev, the shared skill flags q031's partial week but still calls a recovery (r
 - **Dataset:** `confirmatory/cases.jsonl` (40 cases), copied into each arm as
   `tests/evals/golden_dataset.jsonl`, and its sha256. It replaces the dev dataset in the
   confirmatory arms only (open decision 3); dev arms keep `golden_dataset.jsonl`.
-- **Data:** the confirmatory seed (sha256 `60e2d349…`, generator at kwwhat `622e28b`), built with
-  `START_PROCESSING_DATE=2026-01-01`, and the warehouse fingerprint in each case.
+- **Data:** the confirmatory seed (sha256 `60e2d349…`, generated from kwwhat's
+  `demo/seeds/seeds_confirmatory/scenario.yml`), built with `START_PROCESSING_DATE=2026-01-01`, and
+  the warehouse fingerprint in each case.
 - **Judge:** rubric versions, judge model, one judgment per answer, DeepEval version.
 - **Builds:** nao and kwwhat commits, the agent model ID, the run settings.
+
+Checked at the freeze, before the tag:
+
+- **Web search is off** in every arm's agent settings (off unless enabled in the project's
+  settings). The scenario is in public kwwhat, so an agent with web access could find it. Runs
+  don't record the setting, so it is checked in the UI before each block, and after the run no
+  trial may contain a `web_search` or `web_fetch` tool call; none of the 164 dev runs did.
+- **DuckDB versions are pinned and recorded** for every image that writes or reads the warehouse:
+  duckdb-init and dbt (1.5.5), and chat-bi's Python `duckdb` and `@duckdb/node-api`. The case
+  fingerprints use `hash()`, which can change between versions.
+- **The warehouse opens the way the agent opens it:** every `fact_*` and `dim_*` table can be
+  queried from `analytics.duckdb` without `RAW` attached, and nao's sync reports no errors.
+- **The seed and the cases match:** the log file matches its `.sha256`, `check_seed.py` passes all
+  78 checks, and `generate_cases.py` regenerates `cases.jsonl` byte-identical.
 
 ## 10. Already settled elsewhere
 

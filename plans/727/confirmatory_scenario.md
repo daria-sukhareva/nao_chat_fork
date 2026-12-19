@@ -6,8 +6,15 @@ The confirmatory cases come from a new synthetic network generated with `demo/lo
 The dev seed and its results stay as they are;
 the new seed sits beside it and is swapped in only for the confirmatory run. This file is the
 scenario: the network, the episodes planted in it, the controls, the lookups, and how each is
-checked after dbt builds. It lives in the nao fork, which the agent never sees; nothing in it may
-be copied into kwwhat, whose repo is synced into the agent's context.
+checked after dbt builds. It lives in the nao fork.
+
+Since 2026-12-19 the seed's part of it, the network, the baseline and the planted episodes, is also
+in kwwhat, as `demo/seeds/seeds_confirmatory/scenario.md` and `scenario.yml`. The earlier rule that
+nothing from this file may go into kwwhat was stricter than the code requires (retrospective
+2026-12-19): nao copies only the three kwwhat files in the repo's `include` list into the agent's
+project, the agent's file tools are confined to that project, and web search is off. Web search
+staying off is a freeze check, because kwwhat is public. The cases, controls, lookups, question
+templates and misleading readings stay only here.
 
 ## The case rule
 
@@ -176,16 +183,24 @@ sees an agent answer.
 
 ## The seed beside the dev seed
 
-- The new seed goes to `demo/seeds_confirmatory/` in kwwhat (logs, `chargers.csv`,
-  `connectors.csv`, `ports.csv`), beside `demo/seeds/`. The log file is about 100 MB, so it is
-  gitignored and rebuilt by the script, which is deterministic; its sha256 and the generator commit
-  are recorded in `work/seed_manifest.json`. Driver pools and the auth list stay in `work/`,
-  outside kwwhat, because they reveal the token episodes.
-- `docker-compose.yml` mounts `demo/${SEED_DIR:-seeds}`, so the public demo keeps the dev seed and
-  the confirmatory run sets `SEED_DIR=seeds_confirmatory`. dbt rebuilds with `--full-refresh` on
-  every start, so the swap needs no other change.
-- The generation script and its schedule live in the nao fork (`plans/727/confirmatory/generate_seed.py`, outside `study/` so arm builds stay clean),
-  not in kwwhat, so the agent can't read the scenario.
+Updated 2026-12-19 (retrospective 2026-12-19); the layout of 2026-11-25 is superseded.
+
+- The seed is in kwwhat at `demo/seeds/seeds_confirmatory/`: `scenario.md`, `scenario.yml`,
+  `chargers.csv`, `connectors.csv`, `ports.csv`, the log file's `.sha256` and a `.gitignore`. The
+  dev seed is beside it in `demo/seeds/seeds_dev/`, the default.
+- `demo/seeds/generate_seed.py` reads a `scenario.yml` and drives `demo/logs-generator`. The log
+  file, about 100 MB, is gitignored. When it is missing, duckdb-init generates it on the first
+  start, in about 4 minutes, and on every start checks it against the `.sha256` (`60e2d349…`),
+  stopping the build on a mismatch.
+- The seed reproduces: regenerated from a clean kwwhat at `622e28b` with the original script, then
+  again from `scenario.yml`, it came out byte-identical, with the same reference CSVs, driver pools,
+  auth list and per-charger series. It needs Python 3.12, `ocpp==2.1.0`, `websockets==16.0`,
+  `pyyaml` and port 9000.
+- Build it with `SEED_DIR=seeds_confirmatory START_PROCESSING_DATE=2026-01-01 docker compose -p
+demo-confirmatory up`. dbt rebuilds with `--full-refresh` on every start.
+- The original script, `confirmatory/generate_seed.py`, is removed from the nao fork; kwwhat's
+  engine replaces it. `confirmatory/work/` (gitignored) keeps the original run's driver pools,
+  auth list and manifest.
 
 ## Size and cost
 

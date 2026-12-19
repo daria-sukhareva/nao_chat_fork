@@ -198,9 +198,9 @@ because the name is shared configuration.
   fingerprints don't need recomputing if the move waits until after the analysis.
 - **Optionally rename the raw table** to drop `_14d`, after the study, together with every target's
   raw table.
-- **nao fork housekeeping:** `confirmatory_scenario.md` still says nothing from the scenario may go
-  into kwwhat, and gives the old paths. `confirmatory/generate_seed.py` duplicates the kwwhat engine.
-- **Freeze checks to add:** web search is off in every arm, and every image's DuckDB version is
-  pinned and recorded.
+- **Done after the dev check:** `confirmatory_scenario.md` updated for the kwwhat layout and the
+  reproduction, the old `confirmatory/generate_seed.py` removed, and four freeze checks added to
+  the preregistration (section 9): web search off, DuckDB versions pinned, the warehouse opened the
+  way the agent opens it, and the seed and cases matching.
 - **Then the freeze,** the confirmatory run, the third blind sheet, the first sheet's re-rating (due
   since about Dec 8), and checking whether the dev references cut by start or end time.
