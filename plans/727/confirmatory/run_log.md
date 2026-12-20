@@ -28,7 +28,7 @@ block's order can be reproduced.
 ```bash
 docker exec -it demo-confirmatory-chat-bi-1 sh -c 'cd /app/kwwhat && nao evals \
   --experiment metrics-tree-001 --arm-manifest /kwwhat/demo/chat-bi/arm.json \
-  --block <n> --seed <20261125 + n> --repeats 1 --max-cost 12 --confirmatory -u <login>'
+  --block <n> --seed <20261125 + n> --repeats 1 --max-cost 26 --confirmatory -u <login>'
 ```
 
 5. Check `run.confirmatory` is valid and no trial called `web_search` or `web_fetch`. Don't read
@@ -36,19 +36,31 @@ docker exec -it demo-confirmatory-chat-bi-1 sh -c 'cd /app/kwwhat && nao evals \
 
 ## Blocks
 
-| Block | Arm | Seed     | Date | Results file | Cost | Valid | Notes |
-| ----- | --- | -------- | ---- | ------------ | ---- | ----- | ----- |
-| 1     | N   | 20261126 |      |              |      |       |       |
-| 2     | D   | 20261127 |      |              |      |       |       |
-| 3     | A   | 20261128 |      |              |      |       |       |
-| 4     | A   | 20261129 |      |              |      |       |       |
-| 5     | D   | 20261130 |      |              |      |       |       |
-| 6     | B   | 20261131 |      |              |      |       |       |
-| 7     | D   | 20261132 |      |              |      |       |       |
-| 8     | B   | 20261133 |      |              |      |       |       |
-| 9     | N   | 20261134 |      |              |      |       |       |
-| 10    | N   | 20261135 |      |              |      |       |       |
-| 11    | B   | 20261136 |      |              |      |       |       |
-| 12    | A   | 20261137 |      |              |      |       |       |
+| Block | Arm | Seed     | Date       | Results file                       | Cost   | Valid | Notes                                                                      |
+| ----- | --- | -------- | ---------- | ---------------------------------- | ------ | ----- | -------------------------------------------------------------------------- |
+| 1     | N   | 20261126 | 2026-12-19 | evals_results_20261219_215330.json | $12.26 | no    | stopped at the $12 cap after 23 of 40 trials; see deviation 1; rerun below |
+| 1     | N   | 20261126 | 2026-12-20 | evals_results_20261220_004208.json | $22.16 | yes   | rerun, deviation 1; 40/40 trials, no errors, no web calls                  |
+| 2     | D   | 20261127 | 2026-12-20 | evals_results_20261220_031233.json | $24.91 | yes   | 40/40 trials, no web calls; 3 judge metric_errors, rejudged after block 12 |
+| 3     | A   | 20261128 |            |                                    |        |       |                                                                            |
+| 4     | A   | 20261129 |            |                                    |        |       |                                                                            |
+| 5     | D   | 20261130 |            |                                    |        |       |                                                                            |
+| 6     | B   | 20261131 |            |                                    |        |       |                                                                            |
+| 7     | D   | 20261132 |            |                                    |        |       |                                                                            |
+| 8     | B   | 20261133 |            |                                    |        |       |                                                                            |
+| 9     | N   | 20261134 |            |                                    |        |       |                                                                            |
+| 10    | N   | 20261135 |            |                                    |        |       |                                                                            |
+| 11    | B   | 20261136 |            |                                    |        |       |                                                                            |
+| 12    | A   | 20261137 |            |                                    |        |       |                                                                            |
 
-Spend before block 1: about $121 of $300. Stop at $270 (section 7).
+Spend before block 1: about $121 of $300. Stop at $270 (section 7), raised by deviation 1.
+
+## Deviations
+
+1. **Cost cap and budget (2026-12-19).** Section 7 set `--max-cost $12` from about $0.21 a trial,
+   which counted the agent only. Block 1 cost $0.205 a trial for the agent and $0.328 for the
+   judge, $0.53 in all, so it stopped at the cap after 23 of 40 trials and is invalid. A full
+   block costs about $21.50, and 12 blocks would bring the ledger to about $391. Decided before any
+   score was read: raise `--max-cost` to $26 per block, raise the stop from $270 to $470 and the
+   budget from $300 to $500, still keeping $30 for the judge work after the run. Block 1 is rerun
+   in full with the same seed, because `nao evals` can't run only the missing cases; the partial
+   file is kept and not analyzed. Design, cases, arms and analysis are unchanged.

@@ -3,9 +3,11 @@
 **Date:** 2026-12-19
 **Scope:** the confirmatory seed's reproducibility, its new home in kwwhat, rebasing the study branch
 onto the driver metrics fixes, a DuckDB version break found while rerunning the demo, and a redesign
-of the arms so that only the tree's links differ between A and B.
-**Status:** kwwhat `exp/metric_tree` rebased onto #211, #216 and #217, with the DuckDB pins. The
-redesign is committed in the nao fork and passed a dev check ($6.32). Not yet frozen.
+of the arms so that only the tree's links differ between A and B; then the freeze and the start of
+the confirmatory run.
+**Status:** frozen at tag `metrics-tree-001-prereg` (nao fork `e184ed42`, kwwhat `1d504eb`). The
+confirmatory run has started: block 1 (N) is done and valid after a rerun, block 2 (D) is running.
+The cost cap was raised before any score was read (deviation 1).
 
 This follows the [2026-11-30 retrospective](retrospective_2026-11-30.md).
 
@@ -50,6 +52,12 @@ This follows the [2026-11-30 retrospective](retrospective_2026-11-30.md).
    Uptime is unchanged on both seeds, and the 40 confirmatory cases regenerate byte-identical.
 8. **Ran a dev check of the redesign** on the dev seed, with #217: q025, q027 and q030, 2 trials each
    on the new A and B, $6.32 (agent $2.12, judge $4.19). See below.
+9. **Froze the study.** The freeze checks in preregistration section 9 passed on a warehouse built
+   from kwwhat `1d504eb`: the seed's sha256, `check_seed.py` 78/78, `cases.jsonl` regenerating
+   byte-identical, all 14 fact and dim tables queryable without `RAW`, a clean nao image at
+   `e184ed42`, and served files matching each arm's manifest. Both repos are tagged
+   `metrics-tree-001-prereg`.
+10. **Drew the block order and started the run.** See "The confirmatory run" below.
 
 ## The dev check
 
@@ -132,6 +140,50 @@ from the dev pilot, so the dev results are history, not baselines; they were exp
 root cause skill changes, so it is frozen again at the new version; section 8 of the preregistration
 (no further tuning for q031) stands. D is unchanged.
 
+## The confirmatory run
+
+**Two shuffles, two jobs.** Section 5 runs 12 blocks, each one arm over all 40 cases, and fixes a
+seed for their order, but not how the seed is used. Before block 1 the order was drawn by shuffling
+the 12 blocks with that seed, and written into `confirmatory/run_log.md`:
+
+```python
+import random
+blocks = [arm for arm in "ABND" for _ in range(3)]
+random.Random(20261125).shuffle(blocks)
+# ['N', 'D', 'A', 'A', 'D', 'B', 'D', 'B', 'N', 'N', 'B', 'A']
+```
+
+- **The block order** interleaves the arms over the days of the run. Anything that drifts with
+  time, such as the model endpoint, API load or the container, then spreads across all four arms
+  instead of landing on one. Running A's blocks first and B's last would let a change in the
+  endpoint pass for a tree effect. Writing the code down before the first block shows the order
+  wasn't chosen.
+- **The case order** inside each block is shuffled by `--seed`, set to 20261125 plus the block
+  number, so a case's position (early, late, after a hard case) doesn't line up with the case. Each
+  block's order is reproducible from its seed.
+
+**Block 1 hit the cost cap.** Section 7 set `--max-cost $12` from about $0.21 a trial, the agent's
+cost. The judge costs more than the agent:
+
+| Per trial | Agent  | Judge  | Total |
+| --------- | ------ | ------ | ----- |
+| Block 1   | $0.205 | $0.328 | $0.53 |
+
+So block 1 (N) stopped after 23 of 40 trials at $12.26 and was marked invalid. A full block costs
+about $22, and 12 blocks about $265, so the ledger would reach about $390 against a $270 stop.
+Decided before any score was read, as deviation 1 in the run log:
+
+- `--max-cost` is $26 a block, the stop is $470, and the budget is $500, still keeping $30 for the
+  judge work after the run.
+- Block 1 is rerun in full with the same seed. Section 6 says to complete a partial block by
+  rerunning only its missing cases, but `nao evals` can't run a subset, and adding that after the
+  freeze would change the frozen image. The rerun's 40 trials count; the partial 23 are kept and
+  not analyzed. Fixing this before reading results means neither run can be picked for its scores.
+- Design, cases, arms and analysis are unchanged.
+
+The rerun (`evals_results_20261220_004208.json`) is valid: 40 of 40 trials, no errors, no web tool
+calls, arm N's hashes, $22.16.
+
 ## What we learned
 
 **An unpinned dependency is a study variable.** A one-line Dockerfile edit forced a rebuild, and the
@@ -172,6 +224,11 @@ and `generate_cases.py` attach `RAW`, so every uptime number they produced was r
 agent couldn't query the table at all. Checks should open the warehouse the way the agent does, or
 at least one check should.
 
+**A budget estimate has to cover the whole trial, judge included.** The $0.21 came from agent
+costs, while the dev check on the same day had already shown the judge at about twice the agent
+($4.19 against $2.12). A cost cap is also a validity rule: hitting it invalidates the block. Checking
+the cap against the latest full trial cost would have caught this before the run.
+
 **Names drift from content.** "14d" described the dev seed when it had 14 days. It has had about 50
 since, and the confirmatory seed has about 60. Renaming the file was free. Renaming the table isn't,
 because the name is shared configuration.
@@ -189,6 +246,9 @@ because the name is shared configuration.
 6. Redesign the arms: definitions and the reasoning method are shared, and B adds only the tree's
    links and its rule. `count-active-drivers` is removed. The changes are logged in the
    preregistration, section 11.
+7. Draw the block order by shuffling the 12 blocks with seed 20261125, and record it before block 1.
+8. Deviation 1: raise the per-block cap to $26, the stop to $470 and the budget to $500; rerun
+   block 1 in full and leave the partial block out of the analysis.
 
 ## Still open
 
@@ -202,5 +262,9 @@ because the name is shared configuration.
   reproduction, the old `confirmatory/generate_seed.py` removed, and four freeze checks added to
   the preregistration (section 9): web search off, DuckDB versions pinned, the warehouse opened the
   way the agent opens it, and the seed and cases matching.
-- **Then the freeze,** the confirmatory run, the third blind sheet, the first sheet's re-rating (due
-  since about Dec 8), and checking whether the dev references cut by start or end time.
+- **Done:** the freeze.
+- **The confirmatory run:** blocks 2 to 12. No scores are read until all 12 are done. After each
+  block, check `run.confirmatory` and that no trial called a web tool.
+- **After the run:** the third blind sheet, the analysis per the preregistration, the first sheet's
+  re-rating (due since about Dec 8), and checking whether the dev references cut by start or end
+  time.
