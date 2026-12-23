@@ -36,21 +36,22 @@ docker exec -it demo-confirmatory-chat-bi-1 sh -c 'cd /app/kwwhat && nao evals \
 
 ## Blocks
 
-| Block | Arm | Seed     | Date       | Results file                       | Cost   | Valid | Notes                                                                                            |
-| ----- | --- | -------- | ---------- | ---------------------------------- | ------ | ----- | ------------------------------------------------------------------------------------------------ |
-| 1     | N   | 20261126 | 2026-12-19 | evals_results_20261219_215330.json | $12.26 | no    | stopped at the $12 cap after 23 of 40 trials; see deviation 1; rerun below                       |
-| 1     | N   | 20261126 | 2026-12-20 | evals_results_20261220_004208.json | $22.16 | yes   | rerun, deviation 1; 40/40 trials, no errors, no web calls                                        |
-| 2     | D   | 20261127 | 2026-12-20 | evals_results_20261220_031233.json | $24.91 | yes   | 40/40 trials, no web calls; 3 judge metric_errors, rejudged after block 12                       |
-| 3     | A   | 20261128 | 2026-12-20 | evals_results_20261220_135012.json | $27.41 | yes   | 40/40 trials, no web calls, cap $40 (deviation 2); 1 judge metric_error, rejudged after block 12 |
-| 4     | A   | 20261129 |            |                                    |        |       |                                                                                                  |
-| 5     | D   | 20261130 |            |                                    |        |       |                                                                                                  |
-| 6     | B   | 20261131 |            |                                    |        |       |                                                                                                  |
-| 7     | D   | 20261132 |            |                                    |        |       |                                                                                                  |
-| 8     | B   | 20261133 |            |                                    |        |       |                                                                                                  |
-| 9     | N   | 20261134 |            |                                    |        |       |                                                                                                  |
-| 10    | N   | 20261135 |            |                                    |        |       |                                                                                                  |
-| 11    | B   | 20261136 |            |                                    |        |       |                                                                                                  |
-| 12    | A   | 20261137 |            |                                    |        |       |                                                                                                  |
+| Block | Arm | Seed     | Date       | Results file                       | Cost    | Valid | Notes                                                                                                            |
+| ----- | --- | -------- | ---------- | ---------------------------------- | ------- | ----- | ---------------------------------------------------------------------------------------------------------------- |
+| 1     | N   | 20261126 | 2026-12-19 | evals_results_20261219_215330.json | $12.26  | no    | stopped at the $12 cap after 23 of 40 trials; see deviation 1; rerun below                                       |
+| 1     | N   | 20261126 | 2026-12-20 | evals_results_20261220_004208.json | $22.16  | yes   | rerun, deviation 1; 40/40 trials, no errors, no web calls                                                        |
+| 2     | D   | 20261127 | 2026-12-20 | evals_results_20261220_031233.json | $24.91  | yes   | 40/40 trials, no web calls; 3 judge metric_errors, rejudged after block 12                                       |
+| 3     | A   | 20261128 | 2026-12-20 | evals_results_20261220_135012.json | $27.41  | yes   | 40/40 trials, no web calls, cap $40 (deviation 2); 1 judge metric_error, rejudged after block 12                 |
+| 4     | A   | 20261129 | 2026-12-20 | evals_results_20261220_163509.json | $23.79  | yes   | 40/40 trials, no errors, no web calls                                                                            |
+| 5     | D   | 20261130 | 2026-12-20 | evals_results_20261220_190337.json | $23.65  | yes   | 40/40 trials, no web calls; 1 judge metric_error, rejudged after block 12                                        |
+| 6     | B   | 20261131 | 2026-12-20 | evals_results_20261220_231408.json | $26.27  | yes   | 40/40 trials, no errors, no web calls                                                                            |
+| 7     | D   | 20261132 | 2026-12-21 | evals_results_20261221_014821.json | $26.28  | yes   | 40/40 trials, no web calls; 3 judge metric_errors, rejudged after block 12                                       |
+| 8     | B   | 20261133 | 2026-12-21 | none                               | unknown | no    | Docker Desktop stopped during the run; no results file or ledger entry was written; see deviation 3; rerun below |
+| 8     | B   | 20261133 | 2026-12-22 | evals_results_20261222_122449.json | $31.87  | yes   | rerun, deviation 3; 40/40 trials, no web calls; 4 judge metric_errors, rejudged after block 12                   |
+| 9     | N   | 20261134 | 2026-12-22 | evals_results_20261222_153209.json | $24.37  | yes   | 40/40 trials, no errors, no web calls                                                                            |
+| 10    | N   | 20261135 | 2026-12-23 | evals_results_20261223_014147.json | $23.47  | yes   | 40/40 trials, no errors, no web calls                                                                            |
+| 11    | B   | 20261136 |            |                                    |         |       |                                                                                                                  |
+| 12    | A   | 20261137 |            |                                    |         |       |                                                                                                                  |
 
 Spend before block 1: about $121 of $300. Stop at $270 (section 7), raised by deviation 1.
 
@@ -69,3 +70,29 @@ Spend before block 1: about $121 of $300. Stop at $270 (section 7), raised by de
    after block 2 and before block 3 ran, with no score read: `--max-cost` is $40 from block 3 on.
    The stop stays at $470 and the budget at $500; the cap only guards a single block. Block 3 cost
    $27.41, so it would have been invalid under the old cap.
+3. **Block 8 interrupted (2026-12-21).** Docker Desktop stopped while block 8 (B) was running.
+   `nao evals` writes the results file and the ledger entry only at the end, so nothing from the
+   attempt was saved and its API spend is not in the ledger. It is not a cost or validity stop and
+   no score was read. As in deviation 1, block 8 is rerun in full with the same seed and arm.
+
+## Exploratory add-on: arm B on Sonnet 5.5
+
+Decided 2026-12-20, after block 5 and before any score was read. Not part of the confirmatory
+analysis (sections 5 and 9 are unchanged).
+
+- **Question:** does a newer, cheaper model give better answers, and how much does the judge vary
+  at default temperature?
+- **Run:** one block of arm B after block 12 and the section 6 rejudge, seed 20261138, with agent
+  and judge both `anthropic:claude-sonnet-5-5`, the judge at the model's default temperature, and an
+  updated Anthropic SDK.
+- **Order:** the SDK upgrade and the nao changes for Sonnet 5.5 happen only after the confirmatory
+  run and its rejudge, so blocks 6 to 12 run on the frozen code.
+- **Separating answers from judge:** changing agent and judge together mixes better answers with a
+  different judge. Two `nao evals rejudge` runs on the 5.5 block's results file, which rescore the
+  saved answers without calling the agent, separate them:
+    1. **Answer quality:** rejudge once with `-j anthropic:claude-sonnet-4-6 --judge-repeats 1`, at
+       temperature 0 as in the confirmatory run. This puts the 5.5 answers on the same scale as the
+       4.6 B blocks. The new SDK rejects temperature 0, so this runs in the pinned confirmatory image.
+    2. **Judge variation:** rejudge with `-j anthropic:claude-sonnet-5-5 --judge-repeats 3` at default
+       temperature. The spread across the three judgments of each answer is the judge's variation,
+       apart from the agent's.
